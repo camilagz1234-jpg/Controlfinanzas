@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Control+" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Control+ — Control de Deudas y Salario</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: #eef2ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 32px rgba(15, 23, 42, 0.10);
+    }
+
+    /* Cabecera fija */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:active {
+      background: #e2e8f0;
+    }
+
+    /* Selector global de periodo */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .segmented.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Contenido principal */
+    .main {
+      flex: 1;
+      padding: 14px 14px 132px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .hero-card.negative {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #dc2626 100%);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .hero-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .hero-amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 6px;
+    }
+
+    .hero-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .hero-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .hero-btn.primary {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    /* Tipografía y layout de utilidad */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 2px 2px -4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .amount-lg {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .amount-md {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .muted { color: var(--text-muted); }
+    .text-green { color: var(--green); }
+    .text-amber { color: var(--amber); }
+    .text-red { color: var(--red); }
+    .text-primary { color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-neutral { background: var(--surface-alt); color: var(--text-muted); }
+
+    /* Barras de progreso */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-track.thin {
+      height: 7px;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .fill-primary { background: var(--primary); }
+    .fill-green { background: var(--green); }
+    .fill-amber { background: var(--amber); }
+    .fill-red { background: var(--red); }
+
+    .alert-box {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .alert-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+    .alert-amber { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
+    .alert-red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+
+    /* Botones e inputs */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-dark { background: #0f172a; color: #ffffff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); padding: 6px 9px; font-size: 11px; }
+    .btn-full { width: 100%; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .select-sm {
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Listas */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* Botón flotante */
+    .fab {
+      position: fixed;
+      right: max(16px, calc(50% - 224px));
+      bottom: 76px;
+      z-index: 30;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+    }
+    .fab:active {
+      transform: scale(0.97);
+    }
+
+    /* Barra de navegación inferior fija */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* Modales */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Barras de distribución horizontal en Salario */
+    .dist-bar-wrap {
+      margin-top: 8px;
+    }
+    .dist-row {
+      margin-bottom: 10px;
+    }
+    .dist-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .error-banner {
+      background: var(--red-soft);
+      border: 1px solid #fca5a5;
+      color: var(--red);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--surface-alt);
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabecera fija -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo">$</div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">Control+</h1>
+            <p class="brand-sub" id="headerSub">Resumen mensual • COP</p>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="confirmarReinicio()">Reiniciar</button>
+      </div>
+      <!-- Selector global de periodo -->
+      <div class="segmented" id="periodSelector">
+        <button type="button" class="seg-btn active" data-period="mes" onclick="cambiarPeriodo('mes')">Mes completo</button>
+        <button type="button" class="seg-btn" data-period="q1" onclick="cambiarPeriodo('q1')">Q1 (1–15)</button>
+        <button type="button" class="seg-btn" data-period="q2" onclick="cambiarPeriodo('q2')">Q2 (16–30)</button>
+      </div>
+    </header>
+
+    <!-- Contenido dinámico -->
+    <main class="main" id="mainContent">
+      <div class="card">
+        <p class="card-sub">Cargando Control+...</p>
+      </div>
+    </main>
+
+    <!-- Botón flotante de registro rápido -->
+    <button type="button" class="fab" onclick="abrirModalRegistro()">+ Registrar</button>
+
+    <!-- Navegación inferior fija -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-btn active" data-tab="inicio" onclick="cambiarTab('inicio')">
+        <span class="nav-icon">&#8962;</span>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="deudas" onclick="cambiarTab('deudas')">
+        <span class="nav-icon">&#128179;</span>
+        <span>Deudas</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="gastos" onclick="cambiarTab('gastos')">
+        <span class="nav-icon">&#129534;</span>
+        <span>Gastos</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="salario" onclick="cambiarTab('salario')">
+        <span class="nav-icon">&#128176;</span>
+        <span>Salario</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal genérico -->
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModalPorFondo(event)">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <!-- Toast de aviso -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+          console.warn("No se pudo activar el modo sin conexión:", error);
+        });
+      });
+    }
+  </script>
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ALMACENAMIENTO SEGURO (try/catch + respaldo en memoria)
+      // =========================================================================
+      var STORAGE_KEY = 'controlplus_state_v1';
+      var memoryStore = {};
+
+      function safeGetStorage(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) {
+          // Respaldo en memoria si localStorage está bloqueado en móvil/iframe
+        }
+        return memoryStore.hasOwnProperty(key) ? memoryStore[key] : null;
+      }
+
+      function safeSetStorage(key, value) {
+        memoryStore[key] = value;
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (e) {
+          // Ignorar error de cuota o permisos; memoryStore mantiene el estado
+        }
+      }
+
+      // =========================================================================
+      // 2. DATOS INICIALES REALISTAS EN COP
+      // =========================================================================
+      function crearEstadoInicial() {
+        return {
+          tab: 'inicio',
+          periodo: 'mes', // 'mes' | 'q1' | 'q2'
+          modalidadSalario: 'quincenal', // 'quincenal' | 'mensual'
+          salarioQ1: 1100000,
+          salarioQ2: 1100000,
+          salarioMensual: 2200000,
+          presupuestoFijosMes: 960000,
+          topeEsporadicosMes: 260000,
+          deudas: [
+            {
+              id: 'd1',
+              nombre: 'Cuota mensual matrícula',
+              tipo: 'recurrente', // 'recurrente' | 'unica'
+              montoTotal: 450000,
+              abonado: 0,
+              cuotaMensual: 450000,
+              cuotasRestantes: 4,
+              quincena: 'q1' // 'q1' | 'q2' | 'ambas'
+            },
+            {
+              id: 'd2',
+              nombre: 'Préstamo puntual (pago único)',
+              tipo: 'unica',
+              montoTotal: 600000,
+              abonado: 200000,
+              cuotaMensual: 0,
+              cuotasRestantes: 0,
+              quincena: 'q2'
+            },
+            {
+              id: 'd3',
+              nombre: 'Saldo pendiente tarjeta',
+              tipo: 'unica',
+              montoTotal: 320000,
+              abonado: 80000,
+              cuotaMensual: 0,
+              cuotasRestantes: 0,
+              quincena: 'ambas'
+            }
+          ],
+          gastosFijosBase: [
+            { id: 'f1', nombre: 'Transporte diario', presupuestoMes: 280000 },
+            { id: 'f2', nombre: 'Alimentación base', presupuestoMes: 500000 },
+            { id: 'f3', nombre: 'Internet / Celular / Servicios', presupuestoMes: 180000 }
+          ],
+          movimientos: [
+            { id: 'm1', categoria: 'fijo', concepto: 'Mercado quincenal', monto: 220000, quincena: 'q1', fecha: '2026-12-05' },
+            { id: 'm2', categoria: 'fijo', concepto: 'Recarga transporte', monto: 90000, quincena: 'q1', fecha: '2026-12-06' },
+            { id: 'm3', categoria: 'fijo', concepto: 'Internet y plan móvil', monto: 90000, quincena: 'q2', fecha: '2026-12-16' },
+            { id: 'm4', categoria: 'esporadico', concepto: 'Salida cine y comida', monto: 85000, quincena: 'q1', fecha: '2026-12-11' },
+            { id: 'm5', categoria: 'esporadico', concepto: 'Almuerzo por fuera', monto: 52000, quincena: 'q2', fecha: '2026-12-18' },
+            { id: 'm6', categoria: 'esporadico', concepto: 'Café y varios', monto: 38000, quincena: 'q2', fecha: '2026-12-19' }
+          ]
+        };
+      }
+
+      function cargarEstado() {
+        try {
+          var raw = safeGetStorage(STORAGE_KEY);
+          if (!raw) return crearEstadoInicial();
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return crearEstadoInicial();
+          var base = crearEstadoInicial();
+          return Object.assign(base, parsed);
+        } catch (e) {
+          return crearEstadoInicial();
+        }
+      }
+
+      function guardarEstado() {
+        try {
+          safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Respaldo silencioso
+        }
+      }
+
+      var state = cargarEstado();
+
+      // =========================================================================
+      // 3. UTILIDADES DE FORMATO Y CÁLCULOS
+      // =========================================================================
+      function cop(valor) {
+        var n = Math.round(Number(valor) || 0);
+        var signo = n < 0 ? '-' : '';
+        var absStr = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return signo + '$' + absStr;
+      }
+
+      function uid(prefijo) {
+        return prefijo + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function textoPeriodo(p) {
+        if (p === 'q1') return 'Quincena 1 (1–15)';
+        if (p === 'q2') return 'Quincena 2 (16–30)';
+        return 'Resumen mensual';
+      }
+
+      function textoQuincena(q) {
+        if (q === 'q1') return 'Q1 (1–15)';
+        if (q === 'q2') return 'Q2 (16–30)';
+        return 'Ambas (50/50)';
+      }
+
+      function obtenerIngresoMensual() {
+        if (state.modalidadSalario === 'quincenal') {
+          return (Number(state.salarioQ1) || 0) + (Number(state.salarioQ2) || 0);
+        }
+        return Number(state.salarioMensual) || 0;
+      }
+
+      function obtenerIngresoPeriodo(p) {
+        var totalMes = obtenerIngresoMensual();
+        if (p === 'mes') return totalMes;
+        if (state.modalidadSalario === 'quincenal') {
+          return p === 'q1' ? (Number(state.salarioQ1) || 0) : (Number(state.salarioQ2) || 0);
+        }
+        return Math.round(totalMes / 2);
+      }
+
+      function montoDeudaEnPeriodo(d, p) {
+        var saldo = d.tipo === 'recurrente'
+          ? (Number(d.cuotasRestantes) > 0 ? (Number(d.cuotaMensual) || 0) : 0)
+          : Math.max(0, (Number(d.montoTotal) || 0) - (Number(d.abonado) || 0));
+
+        if (saldo <= 0) return 0;
+        // Para deudas de pago único en la vista del periodo usamos un abono sugerido de 1/3 del saldo restante si supera lo razonable,
+        // o el monto recurrente exacto para las recurrentes.
+        var baseMes = d.tipo === 'recurrente'
+          ? (Number(d.cuotaMensual) || 0)
+          : Math.min(saldo, Math.round(saldo * 0.25));
+
+        if (p === 'mes') return baseMes;
+        var q = d.quincena || 'ambas';
+        if (q === 'ambas') return Math.round(baseMes / 2);
+        return q === p ? baseMes : 0;
+      }
+
+      function calcularMetricas() {
+        var p = state.periodo || 'mes';
+        var factor = p === 'mes' ? 1 : 0.5;
+
+        var ingresoMes = obtenerIngresoMensual();
+        var ingresoPeriodo = obtenerIngresoPeriodo(p);
+
+        var deudasRecurrentes = state.deudas.filter(function (d) { return d.tipo === 'recurrente'; });
+        var deudasUnicas = state.deudas.filter(function (d) { return d.tipo === 'unica'; });
+
+        var cargaQ1 = 0;
+        var cargaQ2 = 0;
+        var deudasPeriodo = 0;
+        var saldoTotalDeudas = 0;
+
+        state.deudas.forEach(function (d) {
+          cargaQ1 += montoDeudaEnPeriodo(d, 'q1');
+          cargaQ2 += montoDeudaEnPeriodo(d, 'q2');
+          deudasPeriodo += montoDeudaEnPeriodo(d, p);
+          if (d.tipo === 'recurrente') {
+            saldoTotalDeudas += Math.max(0, (Number(d.cuotaMensual) || 0) * (Number(d.cuotasRestantes) || 0));
+          } else {
+            saldoTotalDeudas += Math.max(0, (Number(d.montoTotal) || 0) - (Number(d.abonado) || 0));
+          }
+        });
+
+        var presupuestoFijosPeriodo = Math.round((Number(state.presupuestoFijosMes) || 0) * factor);
+        var topeEsporadicosPeriodo = Math.round((Number(state.topeEsporadicosMes) || 0) * factor);
+
+        var movimientosPeriodo = state.movimientos.filter(function (m) {
+          if (p === 'mes') return true;
+          return (m.quincena || 'q1') === p;
+        });
+
+        var fijosGastado = 0;
+        var esporadicosGastado = 0;
+        movimientosPeriodo.forEach(function (m) {
+          if (m.categoria === 'fijo') fijosGastado += Number(m.monto) || 0;
+          else esporadicosGastado += Number(m.monto) || 0;
+        });
+
+        var pctEsporadicos = topeEsporadicosPeriodo > 0
+          ? Math.round((esporadicosGastado / topeEsporadicosPeriodo) * 100)
+          : 0;
+
+        var pctCargaDeuda = ingresoPeriodo > 0
+          ? Math.round((deudasPeriodo / ingresoPeriodo) * 100)
+          : 0;
+
+        var salarioRealDisponible = ingresoPeriodo - deudasPeriodo - presupuestoFijosPeriodo - esporadicosGastado;
+
+        return {
+          periodo: p,
+          factor: factor,
+          ingresoMes: ingresoMes,
+          ingresoPeriodo: ingresoPeriodo,
+          deudasRecurrentes: deudasRecurrentes,
+          deudasUnicas: deudasUnicas,
+          cargaQ1: cargaQ1,
+          cargaQ2: cargaQ2,
+          deudasPeriodo: deudasPeriodo,
+          saldoTotalDeudas: saldoTotalDeudas,
+          presupuestoFijosPeriodo: presupuestoFijosPeriodo,
+          topeEsporadicosPeriodo: topeEsporadicosPeriodo,
+          movimientosPeriodo: movimientosPeriodo,
+          fijosGastado: fijosGastado,
+          esporadicosGastado: esporadicosGastado,
+          pctEsporadicos: pctEsporadicos,
+          pctCargaDeuda: pctCargaDeuda,
+          salarioRealDisponible: salarioRealDisponible
+        };
+      }
+
+      function mostrarToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__cfToastTimer);
+        window.__cfToastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2500);
+      }
+
+      // =========================================================================
+      // 4. VISTAS PRINCIPALES
+      // =========================================================================
+      function renderInicio(m) {
+        var negativo = m.salarioRealDisponible < 0;
+        var deudaClase = m.pctCargaDeuda > 40 ? 'fill-red' : (m.pctCargaDeuda >= 35 ? 'fill-amber' : 'fill-green');
+        var deudaBadge = m.pctCargaDeuda > 40 ? 'badge-red' : (m.pctCargaDeuda >= 35 ? 'badge-amber' : 'badge-green');
+        var deudaAlerta = m.pctCargaDeuda > 40
+          ? '<div class="alert-box alert-red">Alerta: tus deudas superan el 40% del ingreso del periodo. Evita adquirir nuevas cuotas.</div>'
+          : (m.pctCargaDeuda >= 35
+            ? '<div class="alert-box alert-amber">Precaución: tus deudas están entre 35% y 40%. Cuida tus gastos esporádicos.</div>'
+            : '<div class="alert-box alert-green">Saludable: tienes margen para cubrir gastos fijos y abonar sin endeudarte más.</div>');
+
+        var espClase = m.pctEsporadicos >= 100 ? 'fill-red' : (m.pctEsporadicos >= 75 ? 'fill-amber' : 'fill-green');
+        var espBadge = m.pctEsporadicos >= 100 ? 'badge-red' : (m.pctEsporadicos >= 75 ? 'badge-amber' : 'badge-green');
+
+        var proximos = state.deudas.filter(function (d) {
+          var q = d.quincena || 'ambas';
+          var activa = d.tipo === 'recurrente'
+            ? Number(d.cuotasRestantes) > 0
+            : (Number(d.montoTotal) - Number(d.abonado)) > 0;
+          if (!activa) return false;
+          if (m.periodo === 'mes') return true;
+          return q === m.periodo || q === 'ambas';
+        });
+
+        var proximosHtml = proximos.length === 0
+          ? '<p class="card-sub">No tienes compromisos pendientes en este periodo.</p>'
+          : proximos.map(function (d) {
+              var monto = montoDeudaEnPeriodo(d, m.periodo);
+              return (
+                '<div class="list-item">' +
+                  '<div>' +
+                    '<div style="font-weight:700; font-size:13px;">' + escapeHtml(d.nombre) + '</div>' +
+                    '<div class="card-sub">' + (d.tipo === 'recurrente' ? 'Recurrente' : 'Pago único') + ' • ' + textoQuincena(d.quincena) + '</div>' +
+                  '</div>' +
+                  '<div style="text-align:right; font-weight:800; color:var(--red);">' + cop(monto) + '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        return (
+          '<section class="hero-card ' + (negativo ? 'negative' : '') + '">' +
+            '<div class="hero-top">' +
+              '<span class="hero-label">Salario Real Disponible</span>' +
+              '<span class="hero-pill">Ingreso ' + cop(m.ingresoPeriodo) + '</span>' +
+            '</div>' +
+            '<div class="hero-amount">' + cop(m.salarioRealDisponible) + '</div>' +
+            '<p class="hero-note">Después de apartar deudas (' + cop(m.deudasPeriodo) + '), gastos fijos (' + cop(m.presupuestoFijosPeriodo) + ') y esporádicos (' + cop(m.esporadicosGastado) + ').</p>' +
+            '<div class="hero-actions">' +
+              '<button type="button" class="hero-btn secondary" onclick="abrirModalRegistro(\'esporadico\')">+ Nuevo gasto</button>' +
+              '<button type="button" class="hero-btn primary" onclick="cambiarTab(\'deudas\')">Ver deudas</button>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="row">' +
+              '<div>' +
+                '<h2 class="card-title">Carga de Deuda</h2>' +
+                '<p class="card-sub">% de tu ingreso comprometido en deudas</p>' +
+              '</div>' +
+              '<span class="badge ' + deudaBadge + '">' + m.pctCargaDeuda + '%</span>' +
+            '</div>' +
+            '<div class="progress-track">' +
+              '<div class="progress-fill ' + deudaClase + '" style="width:' + Math.min(100, Math.max(0, m.pctCargaDeuda)) + '%"></div>' +
+            '</div>' +
+            deudaAlerta +
+          '</section>' +
+
+          '<div class="section-title"><span>Resumen del periodo</span><span>' + textoPeriodo(m.periodo) + '</span></div>' +
+          '<section class="grid-3">' +
+            '<div class="card" style="padding:11px; cursor:pointer;" onclick="cambiarTab(\'deudas\')">' +
+              '<div class="card-sub" style="font-weight:700;">Deudas</div>' +
+              '<div class="amount-md text-red" style="margin-top:4px;">' + cop(m.deudasPeriodo) + '</div>' +
+              '<div class="card-sub" style="margin-top:2px;">Total: ' + cop(m.saldoTotalDeudas) + '</div>' +
+            '</div>' +
+            '<div class="card" style="padding:11px; cursor:pointer;" onclick="cambiarTab(\'gastos\')">' +
+              '<div class="card-sub" style="font-weight:700;">Fijos</div>' +
+              '<div class="amount-md text-primary" style="margin-top:4px;">' + cop(m.presupuestoFijosPeriodo) + '</div>' +
+              '<div class="card-sub" style="margin-top:2px;">Pagado: ' + cop(m.fijosGastado) + '</div>' +
+            '</div>' +
+            '<div class="card" style="padding:11px; cursor:pointer;" onclick="cambiarTab(\'gastos\')">' +
+              '<div class="row"><span class="card-sub" style="font-weight:700;">Esporád.</span><span class="badge ' + espBadge + '" style="padding:1px 5px;font-size:9.5px;">' + m.pctEsporadicos + '%</span></div>' +
+              '<div class="amount-md" style="margin-top:4px;">' + cop(m.esporadicosGastado) + '</div>' +
+              '<div class="progress-track thin"><div class="progress-fill ' + espClase + '" style="width:' + Math.min(100, m.pctEsporadicos) + '%"></div></div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="row" style="margin-bottom:4px;">' +
+              '<h2 class="card-title">Próximos compromisos</h2>' +
+              '<span class="badge badge-primary">' + proximos.length + ' activos</span>' +
+            '</div>' +
+            proximosHtml +
+          '</section>'
+        );
+      }
+
+      function renderTarjetaDeuda(d) {
+        var esRec = d.tipo === 'recurrente';
+        var falta = esRec
+          ? Math.max(0, (Number(d.cuotaMensual) || 0) * (Number(d.cuotasRestantes) || 0))
+          : Math.max(0, (Number(d.montoTotal) || 0) - (Number(d.abonado) || 0));
+        var pct = !esRec && Number(d.montoTotal) > 0
+          ? Math.min(100, Math.round((Number(d.abonado) / Number(d.montoTotal)) * 100))
+          : 0;
+        var liquidada = esRec ? Number(d.cuotasRestantes) <= 0 : falta <= 0;
+
+        return (
+          '<div class="card">' +
+            '<div class="row" style="align-items:flex-start;">' +
+              '<div style="min-width:0;">' +
+                '<div class="card-title">' + escapeHtml(d.nombre) + '</div>' +
+                '<div class="card-sub" style="margin-top:3px;">' +
+                  (esRec ? 'Recurrente • Quedan ' + d.cuotasRestantes + ' cuotas' : 'Pago único • Original: ' + cop(d.montoTotal)) +
+                '</div>' +
+              '</div>' +
+              '<span class="badge ' + (liquidada ? 'badge-green' : 'badge-primary') + '">' +
+                (liquidada ? 'Liquidada' : textoQuincena(d.quincena)) +
+              '</span>' +
+            '</div>' +
+
+            '<div style="margin-top:10px;" class="row">' +
+              '<div>' +
+                '<span class="card-sub">' + (esRec ? 'Cuota mensual' : 'Saldo pendiente') + '</span>' +
+                '<div class="amount-md ' + (liquidada ? 'text-green' : 'text-red') + '">' + cop(esRec ? d.cuotaMensual : falta) + '</div>' +
+              '</div>' +
+              (!esRec ? '<div style="text-align:right;"><span class="card-sub">Abonado (' + pct + '%)</span><div style="font-weight:800;font-size:13px;">' + cop(d.abonado) + '</div></div>' : '') +
+            '</div>' +
+
+            (!esRec ? (
+              '<div class="progress-track thin">' +
+                '<div class="progress-fill ' + (liquidada ? 'fill-green' : 'fill-primary') + '" style="width:' + pct + '%"></div>' +
+              '</div>'
+            ) : '') +
+
+            '<div class="divider"></div>' +
+            '<div class="row-wrap">' +
+              '<select class="select-sm" aria-label="Quincena asignada" onchange="cambiarQuincenaDeuda(\'' + d.id + '\', this.value)">' +
+                '<option value="q1"' + (d.quincena === 'q1' ? ' selected' : '') + '>Descontar Q1 (1–15)</option>' +
+                '<option value="q2"' + (d.quincena === 'q2' ? ' selected' : '') + '>Descontar Q2 (16–30)</option>' +
+                '<option value="ambas"' + (d.quincena === 'ambas' ? ' selected' : '') + '>Ambas (50/50)</option>' +
+              '</select>' +
+              '<div style="display:flex; gap:6px;">' +
+                (!liquidada ? '<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:11px;" onclick="abrirModalAbono(\'' + d.id + '\')">' + (esRec ? 'Pagar cuota' : 'Registrar abono') + '</button>' : '') +
+                '<button type="button" class="btn btn-danger-soft" onclick="eliminarDeuda(\'' + d.id + '\')">&#10005;</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderDeudas(m) {
+        return (
+          '<section class="card">' +
+            '<div class="row" style="margin-bottom:10px;">' +
+              '<div>' +
+                '<span class="badge badge-red" style="margin-bottom:4px;">Prioridad #1</span>' +
+                '<h2 class="amount-lg">' + cop(m.saldoTotalDeudas) + '</h2>' +
+                '<p class="card-sub">Saldo total pendiente por liquidar</p>' +
+              '</div>' +
+              '<button type="button" class="btn btn-dark" onclick="abrirModalNuevaDeuda()">+ Nueva deuda</button>' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div style="background:var(--primary-soft); padding:10px; border-radius:12px;">' +
+                '<div class="card-sub" style="color:var(--primary); font-weight:700;">Carga Q1 (1–15)</div>' +
+                '<div class="amount-md text-primary" style="margin-top:2px;">' + cop(m.cargaQ1) + '</div>' +
+              '</div>' +
+              '<div style="background:var(--surface-alt); padding:10px; border-radius:12px;">' +
+                '<div class="card-sub" style="font-weight:700;">Carga Q2 (16–30)</div>' +
+                '<div class="amount-md" style="margin-top:2px;">' + cop(m.cargaQ2) + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+
+          '<div class="section-title"><span>Deudas recurrentes</span><span>' + m.deudasRecurrentes.length + '</span></div>' +
+          (m.deudasRecurrentes.length === 0
+            ? '<div class="card"><p class="card-sub">No tienes deudas recurrentes.</p></div>'
+            : m.deudasRecurrentes.map(renderTarjetaDeuda).join('')) +
+
+          '<div class="section-title" style="margin-top:4px;"><span>Deudas de pago único</span><span>' + m.deudasUnicas.length + '</span></div>' +
+          (m.deudasUnicas.length === 0
+            ? '<div class="card"><p class="card-sub">No tienes deudas de pago único.</p></div>'
+            : m.deudasUnicas.map(renderTarjetaDeuda).join(''))
+        );
+      }
+
+      function renderGastos(m) {
+        var espClase = m.pctEsporadicos >= 100 ? 'fill-red' : (m.pctEsporadicos >= 75 ? 'fill-amber' : 'fill-green');
+        var espAlert = m.pctEsporadicos >= 100
+          ? '<div class="alert-box alert-red">Límite alcanzado (' + m.pctEsporadicos + '%). Detén gastos esporádicos para no tocar tus deudas.</div>'
+          : (m.pctEsporadicos >= 75
+            ? '<div class="alert-box alert-amber">Cerca del límite (' + m.pctEsporadicos + '%). Modera salidas y comidas por fuera.</div>'
+            : '<div class="alert-box alert-green">Controlado (' + m.pctEsporadicos + '%). Aún tienes ' + cop(Math.max(0, m.topeEsporadicosPeriodo - m.esporadicosGastado)) + ' disponibles.</div>');
+
+        var fijosItems = state.gastosFijosBase.map(function (f) {
+          var pBase = Math.round((Number(f.presupuestoMes) || 0) * m.factor);
+          return (
+            '<div class="list-item">' +
+              '<span style="font-weight:700; font-size:13px;">' + escapeHtml(f.nombre) + '</span>' +
+              '<span style="font-weight:800; color:var(--primary);">' + cop(pBase) + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        var movsHtml = m.movimientosPeriodo.length === 0
+          ? '<p class="card-sub">No hay movimientos registrados en ' + textoPeriodo(m.periodo) + '.</p>'
+          : m.movimientosPeriodo.slice().reverse().map(function (mov) {
+              var esFijo = mov.categoria === 'fijo';
+              return (
+                '<div class="list-item">' +
+                  '<div style="min-width:0; flex:1;">' +
+                    '<div style="display:flex; align-items:center; gap:6px;">' +
+                      '<span class="dot" style="background:' + (esFijo ? 'var(--primary)' : 'var(--amber)') + ';"></span>' +
+                      '<span style="font-weight:700; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(mov.concepto) + '</span>' +
+                    '</div>' +
+                    '<div class="card-sub" style="margin-top:2px;">' + (esFijo ? 'Fijo' : 'Esporádico') + ' • ' + String(mov.quincena || 'q1').toUpperCase() + ' • ' + escapeHtml(mov.fecha) + '</div>' +
+                  '</div>' +
+                  '<div style="display:flex; align-items:center; gap:8px;">' +
+                    '<span style="font-weight:800; font-size:13px;">-' + cop(mov.monto) + '</span>' +
+                    '<button type="button" class="btn btn-danger-soft" onclick="eliminarMovimiento(\'' + mov.id + '\')">&#10005;</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        return (
+          '<section class="card">' +
+            '<div class="row">' +
+              '<div>' +
+                '<h2 class="card-title">Gastos fijos (Esenciales)</h2>' +
+                '<p class="card-sub">Presupuesto blindado • ' + textoPeriodo(m.periodo) + '</p>' +
+              '</div>' +
+              '<span class="badge badge-primary">' + cop(m.presupuestoFijosPeriodo) + '</span>' +
+            '</div>' +
+            '<div style="margin-top:6px;">' + fijosItems + '</div>' +
+            '<div class="divider"></div>' +
+            '<div class="row">' +
+              '<span class="card-sub">Ejecutado en este periodo</span>' +
+              '<span style="font-weight:800;">' + cop(m.fijosGastado) + '</span>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="row">' +
+              '<div>' +
+                '<h2 class="card-title">Gastos esporádicos (Con tope)</h2>' +
+                '<p class="card-sub">Salidas, comidas por fuera y varios</p>' +
+              '</div>' +
+              '<span class="badge ' + (m.pctEsporadicos >= 100 ? 'badge-red' : (m.pctEsporadicos >= 75 ? 'badge-amber' : 'badge-green')) + '">' + m.pctEsporadicos + '%</span>' +
+            '</div>' +
+            '<div class="progress-track">' +
+              '<div class="progress-fill ' + espClase + '" style="width:' + Math.min(100, m.pctEsporadicos) + '%"></div>' +
+            '</div>' +
+            '<div class="row" style="margin-top:8px; font-size:12px;">' +
+              '<span>Gastado: <strong>' + cop(m.esporadicosGastado) + '</strong></span>' +
+              '<span>Tope: <strong>' + cop(m.topeEsporadicosPeriodo) + '</strong></span>' +
+            '</div>' +
+            espAlert +
+          '</section>' +
+
+          '<section class="card">' +
+            '<div class="row" style="margin-bottom:4px;">' +
+              '<h2 class="card-title">Movimientos registrados</h2>' +
+              '<button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:11px;" onclick="abrirModalRegistro(\'esporadico\')">+ Agregar</button>' +
+            '</div>' +
+            movsHtml +
+          '</section>'
+        );
+      }
+
+      function renderSalario(m) {
+        var esQ = state.modalidadSalario === 'quincenal';
+        var base = Math.max(m.ingresoPeriodo, m.deudasPeriodo + m.presupuestoFijosPeriodo + m.esporadicosGastado, 1);
+        var pDeuda = Math.round((m.deudasPeriodo / base) * 100);
+        var pFijos = Math.round((m.presupuestoFijosPeriodo / base) * 100);
+        var pEsp = Math.round((m.esporadicosGastado / base) * 100);
+        var libre = Math.max(0, m.salarioRealDisponible);
+        var pLibre = Math.round((libre / base) * 100);
+
+        return (
+          '<section class="card">' +
+            '<h2 class="card-title" style="margin-bottom:10px;">Modalidad de pago</h2>' +
+            '<div class="segmented two" style="margin-bottom:12px;">' +
+              '<button type="button" class="seg-btn ' + (esQ ? 'active' : '') + '" onclick="cambiarModalidadSalario(\'quincenal\')">Pago quincenal</button>' +
+              '<button type="button" class="seg-btn ' + (!esQ ? 'active' : '') + '" onclick="cambiarModalidadSalario(\'mensual\')">Pago mensual</button>' +
+            '</div>' +
+
+            (esQ ? (
+              '<div class="grid-2">' +
+                '<div class="field"><label for="inpQ1">Quincena 1 (1–15)</label>' +
+                '<input id="inpQ1" class="input" type="number" step="50000" value="' + state.salarioQ1 + '" onchange="actualizarSalario(\'q1\', this.value)" /></div>' +
+                '<div class="field"><label for="inpQ2">Quincena 2 (16–30)</label>' +
+                '<input id="inpQ2" class="input" type="number" step="50000" value="' + state.salarioQ2 + '" onchange="actualizarSalario(\'q2\', this.value)" /></div>' +
+              '</div>' +
+              '<div style="background:var(--primary-soft); padding:10px 12px; border-radius:12px;" class="row">' +
+                '<span class="card-sub" style="color:var(--primary); font-weight:700;">Total mensual automático</span>' +
+                '<span class="amount-md text-primary">' + cop(m.ingresoMes) + '</span>' +
+              '</div>'
+            ) : (
+              '<div class="field"><label for="inpMes">Salario neto mensual (COP)</label>' +
+              '<input id="inpMes" class="input" type="number" step="50000" value="' + state.salarioMensual + '" onchange="actualizarSalario(\'mes\', this.value)" /></div>'
+            )) +
+          '</section>' +
+
+          '<section class="card">' +
+            '<h2 class="card-title" style="margin-bottom:10px;">Presupuestos mensuales</h2>' +
+            '<div class="grid-2">' +
+              '<div class="field" style="margin-bottom:0;"><label for="inpFijos">Gastos fijos / mes</label>' +
+              '<input id="inpFijos" class="input" type="number" step="20000" value="' + state.presupuestoFijosMes + '" onchange="actualizarPresupuesto(\'fijos\', this.value)" /></div>' +
+              '<div class="field" style="margin-bottom:0;"><label for="inpEsp">Tope esporádicos / mes</label>' +
+              '<input id="inpEsp" class="input" type="number" step="20000" value="' + state.topeEsporadicosMes + '" onchange="actualizarPresupuesto(\'esporadicos\', this.value)" /></div>' +
+            '</div>' +
+          '</section>' +
+
+          '<section class="card">' +
+            '<h2 class="card-title">Distribución • ' + textoPeriodo(m.periodo) + '</h2>' +
+            '<p class="card-sub">Comparado con tu ingreso de ' + cop(m.ingresoPeriodo) + '</p>' +
+            '<div class="dist-bar-wrap">' +
+              '<div class="dist-row">' +
+                '<div class="row" style="font-size:12px;"><span>1. Deudas</span><strong>' + cop(m.deudasPeriodo) + ' (' + pDeuda + '%)</strong></div>' +
+                '<div class="progress-track thin"><div class="progress-fill fill-red" style="width:' + Math.min(100, pDeuda) + '%"></div></div>' +
+              '</div>' +
+              '<div class="dist-row">' +
+                '<div class="row" style="font-size:12px;"><span>2. Gastos fijos</span><strong>' + cop(m.presupuestoFijosPeriodo) + ' (' + pFijos + '%)</strong></div>' +
+                '<div class="progress-track thin"><div class="progress-fill fill-primary" style="width:' + Math.min(100, pFijos) + '%"></div></div>' +
+              '</div>' +
+              '<div class="dist-row">' +
+                '<div class="row" style="font-size:12px;"><span>3. Esporádicos</span><strong>' + cop(m.esporadicosGastado) + ' (' + pEsp + '%)</strong></div>' +
+                '<div class="progress-track thin"><div class="progress-fill fill-amber" style="width:' + Math.min(100, pEsp) + '%"></div></div>' +
+              '</div>' +
+              '<div class="dist-row">' +
+                '<div class="row" style="font-size:12px;"><span class="text-green" style="font-weight:700;">4. Libre / Ahorro</span><strong class="text-green">' + cop(libre) + ' (' + pLibre + '%)</strong></div>' +
+                '<div class="progress-track thin"><div class="progress-fill fill-green" style="width:' + Math.min(100, pLibre) + '%"></div></div>' +
+              '</div>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      // =========================================================================
+      // 5. RENDER PRINCIPAL CON try/catch (NUNCA PANTALLA EN BLANCO)
+      // =========================================================================
+      function render() {
+        var main = document.getElementById('mainContent');
+        var sub = document.getElementById('headerSub');
+        try {
+          if (sub) sub.textContent = textoPeriodo(state.periodo) + ' • COP';
+
+          var pBtns = document.querySelectorAll('#periodSelector .seg-btn');
+          for (var i = 0; i < pBtns.length; i++) {
+            pBtns[i].classList.toggle('active', pBtns[i].getAttribute('data-period') === state.periodo);
+          }
+
+          var navBtns = document.querySelectorAll('.bottom-nav .nav-btn');
+          for (var j = 0; j < navBtns.length; j++) {
+            navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === state.tab);
+          }
+
+          var m = calcularMetricas();
+          var html = '';
+          if (state.tab === 'deudas') html = renderDeudas(m);
+          else if (state.tab === 'gastos') html = renderGastos(m);
+          else if (state.tab === 'salario') html = renderSalario(m);
+          else html = renderInicio(m);
+
+          if (main) main.innerHTML = html;
+        } catch (err) {
+          if (main) {
+            main.innerHTML =
+              '<div class="error-banner">' +
+                '<strong>Ocurrió un aviso al renderizar:</strong> ' + escapeHtml(err && err.message ? err.message : String(err)) +
+                '<div style="margin-top:8px;"><button type="button" class="btn btn-dark" onclick="reiniciarDatos()">Restaurar datos</button></div>' +
+              '</div>';
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. MODALES Y ACCIONES GLOBALES
+      // =========================================================================
+      function abrirModal(html) {
+        var overlay = document.getElementById('modalOverlay');
+        var sheet = document.getElementById('modalSheet');
+        if (!overlay || !sheet) return;
+        sheet.innerHTML = html;
+        overlay.classList.add('open');
+      }
+
+      window.cerrarModal = function () {
+        var overlay = document.getElementById('modalOverlay');
+        if (overlay) overlay.classList.remove('open');
+      };
+
+      window.cerrarModalPorFondo = function (e) {
+        if (e && e.target && e.target.id === 'modalOverlay') window.cerrarModal();
+      };
+
+      window.cambiarTab = function (tab) {
+        state.tab = tab;
+        guardarEstado();
+        render();
+        try { window.scrollTo(0, 0); } catch (e) {}
+      };
+
+      window.cambiarPeriodo = function (p) {
+        state.periodo = p;
+        guardarEstado();
+        render();
+      };
+
+      window.confirmarReinicio = function () {
+        abrirModal(
+          '<div class="modal-header">' +
+            '<h3 class="card-title">¿Reiniciar datos de ejemplo?</h3>' +
+            '<button type="button" class="close-btn" onclick="cerrarModal()">&#10005;</button>' +
+          '</div>' +
+          '<p class="card-sub" style="margin-bottom:14px;">Se restaurarán tus deudas, gastos y salario a los valores iniciales de demostración en COP.</p>' +
+          '<div class="grid-2">' +
+            '<button type="button" class="btn btn-ghost" style="padding:10px;" onclick="cerrarModal()">Cancelar</button>' +
+            '<button type="button" class="btn btn-primary" onclick="reiniciarDatos()">Sí, reiniciar</button>' +
+          '</div>'
+        );
+      };
+
+      window.reiniciarDatos = function () {
+        state = crearEstadoInicial();
+        guardarEstado();
+        window.cerrarModal();
+        render();
+        mostrarToast('Datos restaurados');
+      };
+
+      window.cambiarModalidadSalario = function (mod) {
+        state.modalidadSalario = mod;
+        guardarEstado();
+        render();
+      };
+
+      window.actualizarSalario = function (cual, val) {
+        var n = Math.max(0, Number(val) || 0);
+        if (cual === 'q1') {
+          state.salarioQ1 = n;
+          state.salarioMensual = state.salarioQ1 + state.salarioQ2;
+        } else if (cual === 'q2') {
+          state.salarioQ2 = n;
+          state.salarioMensual = state.salarioQ1 + state.salarioQ2;
+        } else {
+          state.salarioMensual = n;
+          state.salarioQ1 = Math.round(n / 2);
+          state.salarioQ2 = n - state.salarioQ1;
+        }
+        guardarEstado();
+        render();
+        mostrarToast('Salario actualizado');
+      };
+
+      window.actualizarPresupuesto = function (cual, val) {
+        var n = Math.max(0, Number(val) || 0);
+        if (cual === 'fijos') state.presupuestoFijosMes = n;
+        else state.topeEsporadicosMes = n;
+        guardarEstado();
+        render();
+        mostrarToast('Presupuesto actualizado');
+      };
+
+      window.cambiarQuincenaDeuda = function (id, q) {
+        for (var i = 0; i < state.deudas.length; i++) {
+          if (state.deudas[i].id === id) {
+            state.deudas[i].quincena = q;
+            break;
+          }
+        }
+        guardarEstado();
+        render();
+        mostrarToast('Quincena actualizada');
+      };
+
+      window.eliminarDeuda = function (id) {
+        state.deudas = state.deudas.filter(function (d) { return d.id !== id; });
+        guardarEstado();
+        render();
+        mostrarToast('Deuda eliminada');
+      };
+
+      window.eliminarMovimiento = function (id) {
+        state.movimientos = state.movimientos.filter(function (m) { return m.id !== id; });
+        guardarEstado();
+        render();
+        mostrarToast('Movimiento eliminado');
+      };
+
+      window.abrirModalRegistro = function (tipoInicial) {
+        var t = tipoInicial || 'esporadico';
+        var qDef = state.periodo === 'q2' ? 'q2' : 'q1';
+        var opcionesDeudas = state.deudas.map(function (d) {
+          return '<option value="' + d.id + '">' + escapeHtml(d.nombre) + '</option>';
+        }).join('');
+
+        abrirModal(
+          '<div class="modal-header">' +
+            '<h3 class="card-title">Registro rápido</h3>' +
+            '<button type="button" class="close-btn" onclick="cerrarModal()">&#10005;</button>' +
+          '</div>' +
+          '<form onsubmit="guardarRegistroRapido(event)">' +
+            '<div class="field"><label>Tipo de registro</label>' +
+              '<select id="regTipo" class="select" onchange="toggleCamposRegistro(this.value)">' +
+                '<option value="esporadico"' + (t === 'esporadico' ? ' selected' : '') + '>Gasto esporádico</option>' +
+                '<option value="fijo"' + (t === 'fijo' ? ' selected' : '') + '>Gasto fijo</option>' +
+                '<option value="abono"' + (t === 'abono' ? ' selected' : '') + '>Abono a deuda</option>' +
+              '</select>' +
+            '</div>' +
+            '<div id="wrapDeudaSelect" class="field" style="display:' + (t === 'abono' ? 'flex' : 'none') + ';">' +
+              '<label>Selecciona la deuda</label>' +
+              '<select id="regDeudaId" class="select">' + opcionesDeudas + '</select>' +
+            '</div>' +
+            '<div id="wrapConcepto" class="field" style="display:' + (t === 'abono' ? 'none' : 'flex') + ';">' +
+              '<label>Concepto</label>' +
+              '<input id="regConcepto" class="input" type="text" placeholder="Ej. Comida por fuera, pasaje..." />' +
+            '</div>' +
+            '<div class="grid-2">' +
+              '<div class="field"><label>Monto (COP)</label>' +
+                '<input id="regMonto" class="input" type="number" min="100" required placeholder="50000" />' +
+              '</div>' +
+              '<div class="field"><label>Quincena</label>' +
+                '<select id="regQuincena" class="select">' +
+                  '<option value="q1"' + (qDef === 'q1' ? ' selected' : '') + '>Q1 (1–15)</option>' +
+                  '<option value="q2"' + (qDef === 'q2' ? ' selected' : '') + '>Q2 (16–30)</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<button type="submit" class="btn btn-primary btn-full">Guardar registro</button>' +
+          '</form>'
+        );
+      };
+
+      window.toggleCamposRegistro = function (tipo) {
+        var wDeuda = document.getElementById('wrapDeudaSelect');
+        var wConc = document.getElementById('wrapConcepto');
+        if (wDeuda) wDeuda.style.display = tipo === 'abono' ? 'flex' : 'none';
+        if (wConc) wConc.style.display = tipo === 'abono' ? 'none' : 'flex';
+      };
+
+      window.guardarRegistroRapido = function (e) {
+        e.preventDefault();
+        var tipo = document.getElementById('regTipo').value;
+        var monto = Number(document.getElementById('regMonto').value) || 0;
+        var quincena = document.getElementById('regQuincena').value || 'q1';
+        if (monto <= 0) return;
+
+        if (tipo === 'abono') {
+          var did = document.getElementById('regDeudaId').value;
+          for (var i = 0; i < state.deudas.length; i++) {
+            var d = state.deudas[i];
+            if (d.id === did) {
+              if (d.tipo === 'recurrente') d.cuotasRestantes = Math.max(0, (Number(d.cuotasRestantes) || 0) - 1);
+              else d.abonado = Math.min(Number(d.montoTotal) || 0, (Number(d.abonado) || 0) + monto);
+              break;
+            }
+          }
+          mostrarToast('Abono registrado');
+        } else {
+          var conc = (document.getElementById('regConcepto').value || '').trim() || (tipo === 'fijo' ? 'Gasto fijo' : 'Gasto esporádico');
+          var hoy = new Date().toISOString().slice(0, 10);
+          state.movimientos.push({
+            id: uid('m'),
+            categoria: tipo,
+            concepto: conc,
+            monto: monto,
+            quincena: quincena,
+            fecha: hoy
+          });
+          mostrarToast('Gasto guardado en ' + quincena.toUpperCase());
+        }
+
+        guardarEstado();
+        window.cerrarModal();
+        render();
+      };
+
+      window.abrirModalAbono = function (id) {
+        var d = null;
+        for (var i = 0; i < state.deudas.length; i++) {
+          if (state.deudas[i].id === id) { d = state.deudas[i]; break; }
+        }
+        if (!d) return;
+        var esRec = d.tipo === 'recurrente';
+        var sugerido = esRec ? d.cuotaMensual : Math.max(0, d.montoTotal - d.abonado);
+
+        abrirModal(
+          '<div class="modal-header">' +
+            '<h3 class="card-title">' + (esRec ? 'Pagar cuota' : 'Registrar abono') + '</h3>' +
+            '<button type="button" class="close-btn" onclick="cerrarModal()">&#10005;</button>' +
+          '</div>' +
+          '<p class="card-sub" style="margin-bottom:12px;"><strong>' + escapeHtml(d.nombre) + '</strong></p>' +
+          '<form onsubmit="aplicarAbono(event, \'' + d.id + '\')">' +
+            '<div class="field"><label>' + (esRec ? 'Valor de la cuota (COP)' : 'Monto a abonar (COP)') + '</label>' +
+              '<input id="abMonto" class="input" type="number" min="1000" value="' + sugerido + '" required />' +
+            '</div>' +
+            '<button type="submit" class="btn btn-primary btn-full">Confirmar</button>' +
+          '</form>'
+        );
+      };
+
+      window.aplicarAbono = function (e, id) {
+        e.preventDefault();
+        var monto = Number(document.getElementById('abMonto').value) || 0;
+        for (var i = 0; i < state.deudas.length; i++) {
+          var d = state.deudas[i];
+          if (d.id === id) {
+            if (d.tipo === 'recurrente') d.cuotasRestantes = Math.max(0, (Number(d.cuotasRestantes) || 0) - 1);
+            else d.abonado = Math.min(Number(d.montoTotal) || 0, (Number(d.abonado) || 0) + monto);
+            break;
+          }
+        }
+        guardarEstado();
+        window.cerrarModal();
+        render();
+        mostrarToast('Abono aplicado');
+      };
+
+      window.abrirModalNuevaDeuda = function () {
+        abrirModal(
+          '<div class="modal-header">' +
+            '<h3 class="card-title">Agregar nueva deuda</h3>' +
+            '<button type="button" class="close-btn" onclick="cerrarModal()">&#10005;</button>' +
+          '</div>' +
+          '<form onsubmit="guardarNuevaDeuda(event)">' +
+            '<div class="field"><label>Tipo de deuda</label>' +
+              '<select id="ndTipo" class="select" onchange="toggleNuevaDeuda(this.value)">' +
+                '<option value="unica">Pago único</option>' +
+                '<option value="recurrente">Recurrente (cuota mensual)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="field"><label>Nombre</label>' +
+              '<input id="ndNombre" class="input" type="text" required placeholder="Ej. Préstamo amigo / Curso" />' +
+            '</div>' +
+            '<div class="field"><label>Quincena asignada</label>' +
+              '<select id="ndQuincena" class="select">' +
+                '<option value="q1">Q1 (1–15)</option>' +
+                '<option value="q2">Q2 (16–30)</option>' +
+                '<option value="ambas">Ambas (50/50)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div id="ndUnicaWrap" class="field"><label>Monto total (COP)</label>' +
+              '<input id="ndTotal" class="input" type="number" min="1000" value="300000" />' +
+            '</div>' +
+            '<div id="ndRecWrap" class="grid-2" style="display:none;">' +
+              '<div class="field"><label>Cuota mensual</label><input id="ndCuota" class="input" type="number" min="1000" value="200000" /></div>' +
+              '<div class="field"><label>Cuotas restantes</label><input id="ndCuotas" class="input" type="number" min="1" value="6" /></div>' +
+            '</div>' +
+            '<button type="submit" class="btn btn-primary btn-full">Guardar deuda</button>' +
+          '</form>'
+        );
+      };
+
+      window.toggleNuevaDeuda = function (tipo) {
+        var u = document.getElementById('ndUnicaWrap');
+        var r = document.getElementById('ndRecWrap');
+        if (u) u.style.display = tipo === 'unica' ? 'flex' : 'none';
+        if (r) r.style.display = tipo === 'recurrente' ? 'grid' : 'none';
+      };
+
+      window.guardarNuevaDeuda = function (e) {
+        e.preventDefault();
+        var tipo = document.getElementById('ndTipo').value;
+        var nombre = (document.getElementById('ndNombre').value || '').trim();
+        var quincena = document.getElementById('ndQuincena').value || 'ambas';
+        if (!nombre) return;
+
+        if (tipo === 'unica') {
+          state.deudas.push({
+            id: uid('d'),
+            nombre: nombre,
+            tipo: 'unica',
+            montoTotal: Number(document.getElementById('ndTotal').value) || 0,
+            abonado: 0,
+            cuotaMensual: 0,
+            cuotasRestantes: 0,
+            quincena: quincena
+          });
+        } else {
+          var c = Number(document.getElementById('ndCuota').value) || 0;
+          var n = Number(document.getElementById('ndCuotas').value) || 1;
+          state.deudas.push({
+            id: uid('d'),
+            nombre: nombre,
+            tipo: 'recurrente',
+            montoTotal: c * n,
+            abonado: 0,
+            cuotaMensual: c,
+            cuotasRestantes: n,
+            quincena: quincena
+          });
+        }
+        guardarEstado();
+        window.cerrarModal();
+        state.tab = 'deudas';
+        render();
+        mostrarToast('Deuda agregada');
+      };
+
+      // =========================================================================
+      // 7. INICIALIZACIÓN INMEDIATA Y SEGURA
+      // =========================================================================
+      function init() {
+        try {
+          render();
+        } catch (e) {
+          var main = document.getElementById('mainContent');
+          if (main) main.innerHTML = '<div class="error-banner">No se pudo iniciar: ' + escapeHtml(e && e.message ? e.message : e) + '</div>';
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

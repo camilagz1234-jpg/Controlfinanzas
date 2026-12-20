@@ -1,0 +1,21 @@
+CONTROL+ — PAQUETE PARA INSTALAR EN ANDROID
+
+Este paquete convierte el archivo HTML en una PWA instalable. Para que Android permita instalarla como aplicación, primero debes publicarla en una dirección HTTPS. No requiere Play Store.
+
+PUBLICACIÓN SENCILLA CON GITHUB PAGES
+1. Entra a https://github.com y crea una cuenta o inicia sesión.
+2. Crea un repositorio nuevo llamado controlplus.
+3. Sube al repositorio todos los archivos y la carpeta de este paquete (index.html, manifest.webmanifest, service-worker.js e icons). No subas solamente el ZIP.
+4. En el repositorio abre Settings > Pages.
+5. En Build and deployment selecciona Deploy from a branch; elige la rama main y la carpeta /(root), y guarda.
+6. Espera a que GitHub Pages publique el sitio. La dirección será similar a https://TU-USUARIO.github.io/controlplus/
+7. Abre esa dirección en Chrome desde tu Android.
+8. Pulsa el menú ⋮ de Chrome y elige Instalar aplicación o Añadir a pantalla de inicio. El texto exacto puede variar.
+9. Confirma la instalación. Control+ aparecerá como aplicación en el celular.
+
+IMPORTANTE SOBRE TUS DATOS
+- La app guarda la información en el almacenamiento local del navegador (localStorage). Los datos quedan en ese dispositivo y en ese navegador; no se sincronizan automáticamente con otros celulares.
+- No borres los datos del sitio ni desinstales/limpies Chrome sin antes exportar o respaldar tus datos si la app ofrece esa opción.
+- Al abrirla por primera vez, revisa y reemplaza los valores de demostración que trae el archivo original (salario, deudas, presupuestos y movimientos).
+- El modo sin conexión estará disponible después de abrir la app una primera vez con Internet y permitir que cargue por completo.
+- Esta publicación deja el sitio accesible a quien tenga el enlace. Los datos registrados se guardan localmente, pero no hay inicio de sesión ni protección por contraseña en la app original. No registres información que no quieras dejar visible a alguien con acceso desbloqueado a tu teléfono.
